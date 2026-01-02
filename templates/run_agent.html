@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Run {{ agent.name }} - Agent Marketplace{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🚀 Run Agent: {{ agent.name }}</h1>
+    <span class="agent-type-badge">{{ agent.type }}</span>
+    {% if agent.description %}
+    <p class="agent-description">{{ agent.description }}</p>
+    {% endif %}
+</div>
+
+<div class="run-agent-container">
+    <div class="input-section">
+        <h2>📝 Input</h2>
+        <form method="POST" action="/run/{{ agent.id }}">
+            <div class="form-group">
+                <label for="input_text">Enter your text:</label>
+                <textarea 
+                    id="input_text" 
+                    name="input_text" 
+                    rows="10" 
+                    placeholder="Type or paste your text here..."
+                    required
+                >{% if input_text %}{{ input_text }}{% endif %}</textarea>
+                <small>Enter the text you want to process with this agent</small>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">▶️ Run Agent</button>
+                <button type="button" class="btn btn-secondary" onclick="clearInput()">🗑️ Clear</button>
+                <a href="/agents" class="btn btn-secondary">← Back to Agents</a>
+            </div>
+        </form>
+    </div>
+
+    {% if result %}
+    <div class="output-section">
+        <h2>✨ Output</h2>
+        <div class="result-box">
+            <pre>{{ result }}</pre>
+        </div>
+        <div class="result-actions">
+            <button class="btn btn-small btn-primary" onclick="copyResult()">📋 Copy Result</button>
+            <button class="btn btn-small btn-secondary" onclick="downloadResult()">💾 Download</button>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="agent-info">
+    <h3>ℹ️ About This Agent</h3>
+    <table class="info-table">
+        <tr>
+            <td><strong>Agent ID:</strong></td>
+            <td>{{ agent.id }}</td>
+        </tr>
+        <tr>
+            <td><strong>Name:</strong></td>
+            <td>{{ agent.name }}</td>
+        </tr>
+        <tr>
+            <td><strong>Type:</strong></td>
+            <td>{{ agent.type }}</td>
+        </tr>
+        <tr>
+            <td><strong>Created:</strong></td>
+            <td>{{ agent.created_at.split('.')[0] if '.' in agent.created_at else agent.created_at }}</td>
+        </tr>
+        <tr>
+            <td><strong>Status:</strong></td>
+            <td><span class="status-badge status-active">Active</span></td>
+        </tr>
+    </table>
+</div>
+
+<div class="usage-examples">
+    <h3>💡 Usage Examples</h3>
+    {% if agent.type == "Text Summarizer" %}
+    <p><strong>Example Input:</strong> A long article or document text</p>
+    <p><strong>What it does:</strong> Extracts the first 3 key sentences to create a concise summary</p>
+    {% elif agent.type == "Sentiment Analyzer" %}
+    <p><strong>Example Input:</strong> "This product is amazing! I love it so much."</p>
+    <p><strong>What it does:</strong> Analyzes the emotional tone (Positive/Negative/Neutral)</p>
+    {% elif agent.type == "Keyword Extractor" %}
+    <p><strong>Example Input:</strong> Any text document or article</p>
+    <p><strong>What it does:</strong> Identifies and extracts the most frequently occurring important words</p>
+    {% elif agent.type == "Language Detector" %}
+    <p><strong>Example Input:</strong> Text in any language</p>
+    <p><strong>What it does:</strong> Detects which language the text is written in</p>
+    {% elif agent.type == "Text Cleaner" %}
+    <p><strong>Example Input:</strong> "Hello!!! This @#$ has special @@@ characters!!!"</p>
+    <p><strong>What it does:</strong> Removes special characters and extra whitespace</p>
+    {% elif agent.type == "FAQ/QA Bot" %}
+    <p><strong>Example Input:</strong> "What is AI?" or "Tell me about Python"</p>
+    <p><strong>What it does:</strong> Answers common questions about AI, ML, Python, and Flask</p>
+    {% endif %}
+</div>
+
+<script>
+    function clearInput() {
+        document.getElementById('input_text').value = '';
+    }
+
+    function copyResult() {
+        const resultText = document.querySelector('.result-box pre').textContent;
+        navigator.clipboard.writeText(resultText).then(() => {
+            alert('✅ Result copied to clipboard!');
+        }).catch(err => {
+            console.error('Failed to copy:', err);
+            alert('❌ Failed to copy result');
+        });
+    }
+
+    function downloadResult() {
+        const resultText = document.querySelector('.result-box pre').textContent;
+        const blob = new Blob([resultText], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'agent_result_{{ agent.id }}.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    // Character counter
+    const textarea = document.getElementById('input_text');
+    const small = textarea.nextElementSibling;
+    
+    textarea.addEventListener('input', function() {
+        const charCount = this.value.length;
+        small.textContent = `Enter the text you want to process (${charCount} characters)`;
+    });
+</script>
+{% endblock %}

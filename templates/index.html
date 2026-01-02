@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Agent Marketplace{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>🤖 Welcome to Agent Marketplace</h1>
+    <p>Discover, register, and run AI agents for various text processing tasks</p>
+    <div class="hero-buttons">
+        <a href="/register" class="btn btn-primary">Register New Agent</a>
+        <a href="/agents" class="btn btn-secondary">View All Agents</a>
+    </div>
+</div>
+
+<div class="features">
+    <h2>Available Agent Types</h2>
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="feature-icon">📝</div>
+            <h3>Text Summarizer</h3>
+            <p>Condense long text into brief summaries</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">😊</div>
+            <h3>Sentiment Analyzer</h3>
+            <p>Detect positive, negative, or neutral sentiment</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔑</div>
+            <h3>Keyword Extractor</h3>
+            <p>Extract important keywords from text</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🌍</div>
+            <h3>Language Detector</h3>
+            <p>Identify the language of input text</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🧹</div>
+            <h3>Text Cleaner</h3>
+            <p>Remove special characters and clean text</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">💬</div>
+            <h3>FAQ/QA Bot</h3>
+            <p>Answer frequently asked questions</p>
+        </div>
+    </div>
+</div>
+
+{% if show_agents %}
+<div class="agents-section">
+    <h2>📋 Available Agents</h2>
+    
+    {% if agents %}
+    <div class="agents-grid">
+        {% for agent in agents %}
+        <div class="agent-card">
+            <div class="agent-header">
+                <h3>{{ agent.name }}</h3>
+                <span class="agent-type-badge">{{ agent.type }}</span>
+            </div>
+            <p class="agent-description">
+                {% if agent.description %}
+                    {{ agent.description }}
+                {% else %}
+                    No description provided
+                {% endif %}
+            </p>
+            <div class="agent-meta">
+                <small>Created: {{ agent.created_at.split('.')[0] if '.' in agent.created_at else agent.created_at }}</small>
+            </div>
+            <div class="agent-actions">
+                <a href="/run/{{ agent.id }}" class="btn btn-small btn-primary">Run Agent</a>
+                <form method="POST" action="/delete/{{ agent.id }}" style="display: inline;" 
+                      onsubmit="return confirm('Are you sure you want to delete this agent?');">
+                    <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>🤷‍♂️ No agents registered yet.</p>
+        <a href="/register" class="btn btn-primary">Register Your First Agent</a>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="stats">
+    <h2>Why Agent Marketplace?</h2>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">6</div>
+            <div class="stat-label">Agent Types</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">∞</div>
+            <div class="stat-label">Possibilities</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">100%</div>
+            <div class="stat-label">Open Source</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
